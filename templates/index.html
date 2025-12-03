@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#137fec",
+              "background-light": "#f6f7f8",
+              "background-dark": "#101922",
+              "surface-light": "#ffffff",
+              "surface-dark": "#16222e",
+              "text-primary-light": "#101922",
+              "text-primary-dark": "#f6f7f8",
+              "text-secondary-light": "#617182",
+              "text-secondary-dark": "#93a3b5",
+              "border-light": "#e7edf3",
+              "border-dark": "#2b3d50",
+            },
+            fontFamily: {
+              display: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "0.5rem",
+              lg: "0.75rem",
+              xl: "1rem",
+              full: "9999px",
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="font-display bg-background-light dark:bg-background-dark text-text-primary-light dark:text-text-primary-dark"
+  >
+    <div class="flex flex-col h-screen">
+      <!-- Main Content Area -->
+      <main
+        class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 overflow-y-auto"
+      >
+        <!-- Left Panel: Vision -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div
+            class="bg-surface-light dark:bg-surface-dark rounded-xl border border-border-light dark:border-border-dark p-1 flex flex-col h-full"
+          >
+            <div class="px-5 pt-5 pb-3">
+              <h1 class="text-xl font-bold leading-tight tracking-[-0.015em]">
+                Live Camera Feed
+              </h1>
+              <div class="flex items-center gap-2">
+                <span
+                  class="text-sm text-text-secondary-light dark:text-text-secondary-dark"
+                  >LIVE</span
+                >
+                <div class="relative flex items-center justify-center size-3">
+                  <div
+                    class="absolute h-full w-full animate-ping rounded-full bg-red-400 opacity-75"
+                  ></div>
+                  <div class="relative rounded-full size-2 bg-red-500"></div>
+                </div>
+              </div>
+            </div>
+            <!-- MediaPlayer -->
+            <div class="p-4 flex-1 flex flex-col gap-4">
+              <button
+                class="border bg-blue-100 hover:bg-blue-200 rounded-lg p-4"
+                onclick="capture()"
+              >
+                📸 Take Picture & Get Feedback
+              </button>
+              <img
+                class="relative flex items-center justify-center bg-gray-900 bg-cover bg-center aspect-video rounded-lg p-4 flex-1"
+                data-alt="cityscape at dusk with illuminated streets and buildings"
+                src="{{ url_for('video_feed') }}"
+                alt="Camera Feed"
+              />
+            </div>
+          </div>
+        </div>
+        <!-- Right Panel: LLM Output -->
+        <div class="lg:col-span-5 flex flex-col">
+          <div
+            class="bg-surface-light dark:bg-surface-dark rounded-xl border border-border-light dark:border-border-dark p-1 flex flex-col h-full"
+          >
+            <div class="flex-1 overflow-y-auto p-4 space-y-6">
+              <div>
+                <!-- Title Text -->
+                <h1
+                  class="text-text-primary-light dark:text-text-primary-dark text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 text-left pb-1 pt-3"
+                >
+                  AI Analysis
+                </h1>
+              </div>
+              <!-- Content Section: Scene Summary -->
+              <div class="px-4 space-y-3">
+                <div
+                  class="flex justdiv-between items-center"
+                  id="feedback"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script>
+      function capture() {
+        const feedbackDiv = document.getElementById("feedback");
+        feedbackDiv.innerHTML =
+          '<div class="loading">🤖 Analyzing your style...</div>';
+        fetch("/capture", { method: "POST" })
+          .then((response) => response.json())
+          .then(() => {
+            fetch("/get_feedback")
+              .then((response) => response.json())
+              .then((data) => {
+                feedbackDiv.innerHTML =
+                  "✨ " + data.feedback.replace(/\n/g, "<br>");
+              });
+          })
+          .catch((error) => {
+            feedbackDiv.innerHTML = "❌ Error: " + error.message;
+          });
+      }
+    </script>
+  </body>
+</html>
